@@ -1,5 +1,7 @@
 
 const User = require("../models/User");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 const userRegistration = async (req, res) => {
     try {
@@ -99,4 +101,72 @@ const userRegistration = async (req, res) => {
     }
 };
 
-module.exports = {userRegistration};
+const userLogin = async (req, res) => {
+    try {
+        const {identifier, password} = req.body;
+
+        if (!identifier || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Username/email and password are required."
+            });
+        }
+
+        const loginIdentifier = identifier.trim().toLowerCase();
+
+        const user = await User.findOne({
+            $or: [
+                {username: loginIdentifier},
+                {email: loginIdentifier}
+            ]
+        }).select("+password");
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username/email or password."
+            });
+        }
+
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if(!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid username/email or password."
+            });
+        }
+
+        const token = jwt.sign ({userId: user._id}, process.env.JWT_SECRET, {expiresIn: "1d"});
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 24*60*60*1000
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful!",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        });
+    }
+    catch (error) {
+        console.error("Login error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+};
+
+module.exports = {userRegistration, userLogin};
