@@ -3,6 +3,7 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
 
 dotenv.config();
 
@@ -16,6 +17,8 @@ app.use(
         credentials: true,
     })
 );
+
+app.use("/api/auth", authRoutes);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
