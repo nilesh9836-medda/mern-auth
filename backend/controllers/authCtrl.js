@@ -169,4 +169,33 @@ const userLogin = async (req, res) => {
     }
 };
 
-module.exports = {userRegistration, userLogin};
+const getCurrentUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: "Authenticated user retrieved successfully.",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email
+            }
+        });
+    }
+    catch (error) {
+        console.error("Get current user error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error."
+        });
+    }
+}
+
+module.exports = {userRegistration, userLogin, getCurrentUser};
