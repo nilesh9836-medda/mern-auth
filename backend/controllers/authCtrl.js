@@ -3,17 +3,18 @@ const User = require("../models/User");
 
 const userRegistration = async (req, res) => {
     try {
-        const {userName, userEmail, userPassword, confirmPassword} = req.body;
         
-        if (!userName || !userEmail || !userPassword || !confirmPassword) {
+        const {username, email, password, confirmPassword} = req.body;
+        
+        if (!username || !email || !password || !confirmPassword) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are needed to be filled"
             });
         }
 
-        const UserName = userName.trim().toLoweCase();
-        const UserEmail = userEmail.trim().toUpperCase();
+        const UserName = username.trim().toLowerCase();
+        const UserEmail = email.trim().toLowerCase();
 
         const usernameRegex = /^[a-z0-9_]{3,20}$/;
         const useremailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,14 +34,14 @@ const userRegistration = async (req, res) => {
             });
         }
 
-        if (!passwordRegex.test(userPassword)) {
+        if (!passwordRegex.test(password)) {
             return res.status(400).json({
                 success: false,
                 message: "password must contain at least 8 characters, including uppercase, lowercase, number, and special character"
             });
         }
 
-        if (userPassword !== confirmPassword) {
+        if (password !== confirmPassword) {
             return res.status(400).json({
                 success: false,
                 message: "password do not match"
@@ -49,13 +50,13 @@ const userRegistration = async (req, res) => {
 
         const userExist = await User.findOne({
             $or : [
-                {userName: UserName},
-                {userEmail: UserEmail}
+                {username: UserName},
+                {email: UserEmail}
             ]
         })
 
         if (userExist) {
-            const existField = (userExist.userName === UserName)? "Username":"Email";
+            const existField = (userExist.username === UserName)? "Username":"Email";
             return res.status(409).json({
                 success: false,
                 message: `${existField} is already exist`
@@ -63,9 +64,9 @@ const userRegistration = async (req, res) => {
         }
 
         const newUser = new User({
-            userName: UserName,
-            userEmail: UserEmail,
-            userPassword
+            username: UserName,
+            email: UserEmail,
+            password: password
         });
 
         await newUser.save();
@@ -75,8 +76,8 @@ const userRegistration = async (req, res) => {
             message: "Resgistration successfully done!",
             user: {
                 id: newUser._id,
-                username: newUser.userName,
-                email: newUser.userEmail
+                username: newUser.username,
+                email: newUser.email
             }
         });
     } catch (error) {
