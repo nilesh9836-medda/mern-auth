@@ -13,6 +13,14 @@ const protect = (req, res, next) => {
             token,
             process.env.JWT_SECRET
         );
+
+        if (!decoded.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authentication token."
+            });
+        }
+        
         req.userId = decoded.userId;
         next();
     }
