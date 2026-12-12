@@ -8,10 +8,20 @@ const userRegistration = async (req, res) => {
         
         const {username, email, password, confirmPassword} = req.body;
         
-        if (!username || !email || !password || !confirmPassword) {
+        if (typeof username !== "string" || 
+            typeof email !== "string" || 
+            typeof password !== "string" || 
+            typeof confirmPassword !== "string") {
             return res.status(400).json({
                 success: false,
                 message: "All fields are needed to be filled"
+            });
+        }
+
+        if (!username.trim() || !email.trim() || !password || !confirmPassword ) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required."
             });
         }
 
