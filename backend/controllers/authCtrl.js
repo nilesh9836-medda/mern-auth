@@ -122,7 +122,7 @@ const userLogin = async (req, res) => {
     try {
         const {identifier, password} = req.body;
 
-        if (!identifier || !password) {
+        if (typeof identifier !== "string" || typeof password !== "string" || !identifier.trim() || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Username/email and password are required."
