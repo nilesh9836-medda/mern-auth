@@ -8,7 +8,7 @@ import GuestRoute from "./components/guestRoute";
 function App() {
   return(
     <>
-      <img src="../public/bg-img_932x938.webp" srcSet="../public/bg-img_932x938.webp 900w, ../public/bg-img_400x531.webp 450w" alt="background image" width={932} height={938} />
+      <img src="/bg-img_932x938.webp" srcSet="/bg-img_932x938.webp 900w, /bg-img_400x531.webp 450w" alt="background image" width={932} height={938} />
       <Routes style= {{height: '100vh'}}>
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
