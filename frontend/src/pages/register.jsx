@@ -111,7 +111,7 @@ function Register() {
     };
 
     return (
-        <div>
+        <div className="page-style">
             <h1>Create Account</h1>
             <p>Register to get started.</p>
 

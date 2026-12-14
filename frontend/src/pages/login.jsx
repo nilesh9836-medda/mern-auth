@@ -58,7 +58,7 @@ function Login() {
     };
 
     return (
-        <div>
+        <div className="page-style">
             <h1>Welcome Back</h1>
             <p>Login to your account.</p>
 

@@ -31,7 +31,7 @@ function Dashboard() {
     };
 
     return (
-        <div>
+        <div className="page-style">
             <h1>Dashboard</h1>
 
             <h2>Welcome, {user?.username}!</h2>
